@@ -230,6 +230,9 @@ private:
 	void UpdateCueButtonDelta(LocatorButton* button, uint32_t mask, int cueIndex, bool repaint);
 	void UpdateTransportButtonDelta(TransportButton* button, uint32_t mask, bool repaint);
 
+    void GetSerialNumberString(wxString& str, uint8_t* sn);
+    void GetMACString(wxString& str, uint8_t* mac);
+
 	wxMenu*				m_menuConnect;
 	wxPanel*			m_panel;
 	TimePanel*			m_panelTime;;

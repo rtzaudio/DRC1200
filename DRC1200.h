@@ -55,9 +55,11 @@ public:
 	MainFrame* GetMainFrame(void)
 	{ return m_pMainFrame; }
 
-	TimePanel* m_panelTime;
-	OptionPanel* m_panelOption;
-	VelocityPanel* m_panelVelocity;
+    STC_CONFIG_DATA& GetSTCConfigData()
+    { return m_stcConfig; }
+
+    DTC_CONFIG_DATA& GetDTCConfigData()
+    { return m_dtcConfig; }
 
 public:
 	virtual bool OnInit() override;
@@ -65,10 +67,18 @@ public:
 
 //private:
 	MainFrame* m_pMainFrame;
+	TimePanel* m_panelTime;
+	OptionPanel* m_panelOption;
+	VelocityPanel* m_panelVelocity;
 	wxConfig* m_pConfig;
+
 	size_t  m_trackCount;       /* num of tracks machine supports 8, 16 or 24 */
     bool    m_dcsFound;         /* true if DCS track controller found */
 	wxString m_strHostArg;
+
+    STC_CONFIG_DATA m_stcConfig;
+    DTC_CONFIG_DATA m_dtcConfig;
+
 	// Generic colors
 	wxColor m_colorBlack;
 	wxColor m_colorWhite;

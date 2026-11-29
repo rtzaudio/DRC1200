@@ -597,13 +597,30 @@ void MainFrame::HandleReceiveData(void)
 	//SetStatusText(str, 3);
 }
 
+// =========================================================================
+// Converts 128-bit serial number into human readable format
+
+void MainFrame::GetSerialNumberString(wxString& str, uint8_t* sn)
+{
+	str.Format(wxT("%02X%02X%02X%02X-%02X%02X%02X%02X-%02X%02X%02X%02X-%02X%02X%02X%02X"),
+		sn[0], sn[1], sn[2], sn[3],
+		sn[4], sn[5], sn[6], sn[7],
+		sn[8], sn[9], sn[10], sn[11],
+		sn[12], sn[13], sn[14], sn[15]);
+}
+
+// =========================================================================
+// Converts 6-byte MAC address into human readable format
+
+void MainFrame::GetMACString(wxString& str, uint8_t* mac)
+{
+	str.Format(wxT("%02X-%02X-%02X-%02X-%02X-%02X"),
+		mac[0], mac[1], mac[2],
+		mac[3], mac[4], mac[5]);
+}
+
 ///////////////////////////////////////////////////////////////////////////////
 // CONNECT Menu Handlers
-
-//   ConnectDialog dialog(this, wxID_ANY, wxT("Connect"));
-//   if (dialog.ShowModal() == wxID_OK)
-//   {
-//   }
 
 void MainFrame::OnConnectTcp(wxCommandEvent& WXUNUSED(event))
 {
@@ -2131,57 +2148,50 @@ void MainFrame::OnUpdateUIViewShowTracks(wxUpdateUIEvent& event)
 
 void MainFrame::OnMachineConfiguration(wxCommandEvent& event)
 {
-#if 0
-    int rc;
-	uint32_t status;
-	CMFCPropertySheet sheet(_T("Machine Configuration"));
+	wxSocketError rc;
+    wxString strMessage;
+    wxString str;
 
-	CPropPageConfigGeneral		pgGeneral;
-	CPropPageConfigMIDI			pgMIDI;
-	CPropPageConfigSMPTE		pgSMPTE;
-	CPropPageConfigLocator		pgLocator;
-	CPropPageConfigShuttle		pgShuttle;
-	CPropPageConfigPlay			pgPlay;
-	CPropPageConfigStop			pgStop;
-	CPropPageConfigTensions		pgTensions;
-	CPropPageConfigTransport	pgTransport;
-	CString str;
+    CPropSheetDlg sheet(this, wxT("Machine Configuration"));
 
-	CDRCWINDoc* pDocument = (CDRCWINDoc*)GetActiveDocument();
+	CPropPageConfigGeneral   *pgGeneral   = new CPropPageConfigGeneral(sheet.GetBookCtrl());
+	CPropPageConfigMIDI      *pgMIDI      = new CPropPageConfigMIDI(sheet.GetBookCtrl());
+	CPropPageConfigSMPTE     *pgSMPTE     = new CPropPageConfigSMPTE(sheet.GetBookCtrl());
+	CPropPageConfigLocator   *pgLocator   = new CPropPageConfigLocator(sheet.GetBookCtrl());
+	CPropPageConfigShuttle   *pgShuttle   = new CPropPageConfigShuttle(sheet.GetBookCtrl());
+	CPropPageConfigPlay      *pgPlay      = new CPropPageConfigPlay(sheet.GetBookCtrl());
+	CPropPageConfigStop      *pgStop      = new CPropPageConfigStop(sheet.GetBookCtrl());
+	CPropPageConfigTensions  *pgTensions  = new CPropPageConfigTensions(sheet.GetBookCtrl());
+	CPropPageConfigTransport *pgTransport = new CPropPageConfigTransport(sheet.GetBookCtrl());
 
-	if (pDocument == NULL)
-		return;
-
-	STC_CONFIG_DATA& stc = pDocument->GetSTCConfigData();
-	DTC_CONFIG_DATA& dtc = pDocument->GetDTCConfigData();
+    STC_CONFIG_DATA& stc = wxGetApp().GetSTCConfigData();
+    DTC_CONFIG_DATA& dtc = wxGetApp().GetDTCConfigData();
 
 	// Read STC & STC configuration parameters from the machine */
-	status = GetSocketCommand().MachineConfigGet(stc, dtc);
+	rc = GetSocketCommand().MachineConfigGet(stc, dtc);
 
-	if (status != 0)
+	if (rc != wxSOCKET_NOERROR)
 	{
-		AfxMessageBox(IDS_ERROR_READING_DTC_CONFIG, MB_OK | MB_ICONSTOP);
-
-        wxString str("Recall default track configuration parameters from EEPROM memory?\n\nAll track configuration parameters currently in memory will be replaced!");
-
-        wxMessageBox(str, wxT("Confirm Action"), wxYES_NO | wxICON_STOP);
-
+        strMessage = "Recall default track configuration parameters from EEPROM memory?\n\n"\
+                     "All track configuration parameters currently in memory will be replaced!";
+        wxMessageBox(strMessage, wxT("Error"), wxOK | wxICON_STOP);
 		return;
 	}
 
 	// Add the general settings page
-	sheet.AddPage(&pgGeneral);
-	sheet.AddPage(&pgMIDI);
-	sheet.AddPage(&pgSMPTE);
-	sheet.AddPage(&pgLocator);
-	sheet.AddPage(&pgTransport);
-	sheet.AddPage(&pgTensions);
-	sheet.AddPage(&pgStop);
-	sheet.AddPage(&pgPlay);
-	sheet.AddPage(&pgShuttle);
+	sheet.AddPage(pgGeneral, wxT("General"));
+	sheet.AddPage(pgMIDI, wxT("MIDI"));
+	sheet.AddPage(pgSMPTE, wxT("SMPTE"));
+	sheet.AddPage(pgLocator, wxT("Locator"));
+	sheet.AddPage(pgTransport, wxT("Transport"));
+	sheet.AddPage(pgTensions, wxT("Tensions"));
+	sheet.AddPage(pgStop, wxT("Stop"));
+	sheet.AddPage(pgPlay, wxT("Play"));
+	sheet.AddPage(pgShuttle, wxT("Shuttle"));
+    sheet.Finish();
 
-	CString strSTCVersion;
-	CString strDTCVersion;
+	wxString strSTCVersion;
+	wxString strDTCVersion;
 
 	strSTCVersion.Format(_T("v%u.%02u.%03u"),
 		(stc.version >> 16),
@@ -2195,187 +2205,185 @@ void MainFrame::OnMachineConfiguration(wxCommandEvent& event)
 
 	// Format MAC address string
 	GetMACString(str, m_mac);
-	pgGeneral.m_stcMAC = str;
+	pgGeneral->m_stcMAC = str;
 
 	// Format serial# strings
 	GetSerialNumberString(str, m_stcSN);
-	pgGeneral.m_stcSN = str;
+	pgGeneral->m_stcSN = str;
 
 	GetSerialNumberString(str, m_dtcSN);
-	pgGeneral.m_dtcSN = str;
+	pgGeneral->m_dtcSN = str;
 
 	// TRANSPORT settings */
-	pgGeneral.m_nShowTimecode = stc.showLongTime;
-	pgGeneral.m_nBlink7Seg    = stc.searchBlink;
-	pgGeneral.m_strSTCVersion = strSTCVersion;
-	pgGeneral.m_strDTCVersion = strDTCVersion;
+	pgGeneral->m_nShowTimecode = stc.showLongTime;
+	pgGeneral->m_nBlink7Seg    = stc.searchBlink;
+	pgGeneral->m_strSTCVersion = strSTCVersion;
+	pgGeneral->m_strDTCVersion = strDTCVersion;
 
 	// MIDI parameters
-	pgMIDI.m_nDeviceID = stc.midiDevID;
+	pgMIDI->m_nDeviceID = stc.midiDevID;
 
 	// SMPTE parameters
-	pgSMPTE.m_fRefClock = stc.ref_freq;
-	pgSMPTE.m_fps       = stc.smpteFPS;
+	pgSMPTE->m_fRefClock = stc.ref_freq;
+	pgSMPTE->m_fps       = stc.smpteFPS;
 
 	// LOCATOR parameters
-	pgLocator.m_nJogNear = stc.jog_vel_near;
-	pgLocator.m_nJogMid  = stc.jog_vel_mid;
-	pgLocator.m_nJogFar  = stc.jog_vel_far;
+	pgLocator->m_nJogNear = stc.jog_vel_near;
+	pgLocator->m_nJogMid  = stc.jog_vel_mid;
+	pgLocator->m_nJogFar  = stc.jog_vel_far;
 
 	// PLAY Mode parameters
-	pgPlay.m_fPlayBoostPGainLO      = dtc.play_lo_boost_pgain;
-	pgPlay.m_fPlayBoostIGainLO      = dtc.play_lo_boost_igain;
-	pgPlay.m_nPlayBoostEndVelLO     = dtc.play_lo_boost_end;
-	pgPlay.m_fPlayBoostPGainHI      = dtc.play_hi_boost_pgain;
-	pgPlay.m_fPlayBoostIGainHI      = dtc.play_hi_boost_igain;
-	pgPlay.m_nPlayBoostEndVelHI     = dtc.play_hi_boost_end;
-	pgPlay.m_nPinchRollerSettleTime = dtc.pinch_settle_time;
-	pgPlay.m_nPlaySettleTime        = dtc.play_settle_time;
-	pgPlay.m_nBrakeSettleTime       = dtc.brake_settle_time;
-	pgPlay.m_bBrakesStopPlay        = (dtc.sysflags & DTC_SF_BRAKES_STOP_PLAY) ? 1 : 0;
-	pgPlay.m_bEngagePinchRoller     = (dtc.sysflags & DTC_SF_ENGAGE_PINCH_ROLLER) ? 1 : 0;
+	pgPlay->m_fPlayBoostPGainLO      = dtc.play_lo_boost_pgain;
+	pgPlay->m_fPlayBoostIGainLO      = dtc.play_lo_boost_igain;
+	pgPlay->m_nPlayBoostEndVelLO     = dtc.play_lo_boost_end;
+	pgPlay->m_fPlayBoostPGainHI      = dtc.play_hi_boost_pgain;
+	pgPlay->m_fPlayBoostIGainHI      = dtc.play_hi_boost_igain;
+	pgPlay->m_nPlayBoostEndVelHI     = dtc.play_hi_boost_end;
+	pgPlay->m_nPinchRollerSettleTime = dtc.pinch_settle_time;
+	pgPlay->m_nPlaySettleTime        = dtc.play_settle_time;
+	pgPlay->m_nBrakeSettleTime       = dtc.brake_settle_time;
+	pgPlay->m_bBrakesStopPlay        = (dtc.sysflags & DTC_SF_BRAKES_STOP_PLAY) ? 1 : 0;
+	pgPlay->m_bEngagePinchRoller     = (dtc.sysflags & DTC_SF_ENGAGE_PINCH_ROLLER) ? 1 : 0;
 
 	// TRANSPORT parameters
-	pgTransport.m_nVelocityDetectThreshold = dtc.vel_detect_threshold;
-	pgTransport.m_nRecordStrobePulseTime = dtc.record_pulse_time;
-	pgTransport.m_nRecordHoldSettleTime = dtc.rechold_settle_time;
-	pgTransport.m_nButtonDebounceTime =  dtc.debounce;
+	pgTransport->m_nVelocityDetectThreshold = dtc.vel_detect_threshold;
+	pgTransport->m_nRecordStrobePulseTime   = dtc.record_pulse_time;
+	pgTransport->m_nRecordHoldSettleTime    = dtc.rechold_settle_time;
+	pgTransport->m_nButtonDebounceTime      = dtc.debounce;
 
 	// STOP parameters
-	pgStop.m_nStopBrakeTorque = dtc.stop_brake_torque;
-	pgStop.m_bLiftersAtStop = (dtc.sysflags & DTC_SF_LIFTER_AT_STOP) ? 1 : 0;
-	pgStop.m_BrakesAtStop = (dtc.sysflags & DTC_SF_BRAKES_AT_STOP) ? 1 : 0;
-	pgStop.m_bEndOfTapeDetect = (dtc.sysflags & DTC_SF_STOP_AT_TAPE_END) ? 1 : 0;
+	pgStop->m_nStopBrakeTorque = dtc.stop_brake_torque;
+	pgStop->m_bLiftersAtStop   = (dtc.sysflags & DTC_SF_LIFTER_AT_STOP) ? 1 : 0;
+	pgStop->m_BrakesAtStop     = (dtc.sysflags & DTC_SF_BRAKES_AT_STOP) ? 1 : 0;
+	pgStop->m_bEndOfTapeDetect = (dtc.sysflags & DTC_SF_STOP_AT_TAPE_END) ? 1 : 0;
 
 	// TENSIONS parameters
-	pgTensions.m_nSupplyStopTension = dtc.stop_supply_tension;
-	pgTensions.m_nSupplyShuttleTension = dtc.shuttle_supply_tension;
-	pgTensions.m_nSupplyPlayTensionHI = dtc.play_hi_supply_tension;
-	pgTensions.m_nSupplyPlayTensionLO = dtc.play_lo_supply_tension;
-	pgTensions.m_nSupplyThreadTension = dtc.thread_supply_tension;
-	pgTensions.m_nTakeupStopTension = dtc.stop_takeup_tension;
-	pgTensions.m_nTakeupShuttleTension = dtc.shuttle_takeup_tension;
-	pgTensions.m_nTakeupPlayTensionHI = dtc.play_hi_takeup_tension;
-	pgTensions.m_nTakeupPlayTensionLO = dtc.play_lo_takeup_tension;
-	pgTensions.m_nTakeupThreadTension = dtc.thread_takeup_tension;
-	pgTensions.m_fTensionSensorGain = dtc.tension_sensor_gain;
-	pgTensions.m_fTensionSensorMidScale1 = dtc.tension_sensor_midscale1;
-	pgTensions.m_fTensionSensorMidScale2 = dtc.tension_sensor_midscale2;
-	pgTensions.m_fReelRadiusGain = dtc.reel_radius_gain;
-	pgTensions.m_fReelOffsetGain = dtc.reel_offset_gain;
+	pgTensions->m_nSupplyStopTension      = dtc.stop_supply_tension;
+	pgTensions->m_nSupplyShuttleTension   = dtc.shuttle_supply_tension;
+	pgTensions->m_nSupplyPlayTensionHI    = dtc.play_hi_supply_tension;
+	pgTensions->m_nSupplyPlayTensionLO    = dtc.play_lo_supply_tension;
+	pgTensions->m_nSupplyThreadTension    = dtc.thread_supply_tension;
+	pgTensions->m_nTakeupStopTension      = dtc.stop_takeup_tension;
+	pgTensions->m_nTakeupShuttleTension   = dtc.shuttle_takeup_tension;
+	pgTensions->m_nTakeupPlayTensionHI    = dtc.play_hi_takeup_tension;
+	pgTensions->m_nTakeupPlayTensionLO    = dtc.play_lo_takeup_tension;
+	pgTensions->m_nTakeupThreadTension    = dtc.thread_takeup_tension;
+	pgTensions->m_fTensionSensorGain      = dtc.tension_sensor_gain;
+	pgTensions->m_fTensionSensorMidScale1 = dtc.tension_sensor_midscale1;
+	pgTensions->m_fTensionSensorMidScale2 = dtc.tension_sensor_midscale2;
+	pgTensions->m_fReelRadiusGain         = dtc.reel_radius_gain;
+	pgTensions->m_fReelOffsetGain         = dtc.reel_offset_gain;
 
 	// SHUTTLE parameters
-	pgShuttle.m_fFwdBackTensionGain = dtc.shuttle_fwd_holdback_gain;
-	pgShuttle.m_fRewBackTensionGain = dtc.shuttle_rew_holdback_gain;
-	pgShuttle.m_nShuttleVelocity = dtc.shuttle_velocity;
-	pgShuttle.m_nLibWindVelocity = dtc.shuttle_lib_velocity;
-	pgShuttle.m_nAutoSlowVelocity = dtc.shuttle_autoslow_velocity;
-	pgShuttle.m_nAutoSlowAtOffset = dtc.autoslow_at_offset;
-	pgShuttle.m_nAutoSlowAtVelocity = dtc.autoslow_at_velocity;
-	pgShuttle.m_nLifterSettleTime = dtc.lifter_settle_time;
-	pgShuttle.m_fShuttlePGain = dtc.shuttle_servo_pgain;
-	pgShuttle.m_fShuttleIGain = dtc.shuttle_servo_igain;
-	pgShuttle.m_fShuttleDGain = dtc.shuttle_servo_dgain;
+	pgShuttle->m_fFwdBackTensionGain = dtc.shuttle_fwd_holdback_gain;
+	pgShuttle->m_fRewBackTensionGain = dtc.shuttle_rew_holdback_gain;
+	pgShuttle->m_nShuttleVelocity    = dtc.shuttle_velocity;
+	pgShuttle->m_nLibWindVelocity    = dtc.shuttle_lib_velocity;
+	pgShuttle->m_nAutoSlowVelocity   = dtc.shuttle_autoslow_velocity;
+	pgShuttle->m_nAutoSlowAtOffset   = dtc.autoslow_at_offset;
+	pgShuttle->m_nAutoSlowAtVelocity = dtc.autoslow_at_velocity;
+	pgShuttle->m_nLifterSettleTime   = dtc.lifter_settle_time;
+	pgShuttle->m_fShuttlePGain       = dtc.shuttle_servo_pgain;
+	pgShuttle->m_fShuttleIGain       = dtc.shuttle_servo_igain;
+	pgShuttle->m_fShuttleDGain       = dtc.shuttle_servo_dgain;
 
 	// Show tabbed dialog with all option settings */
-	if ((rc = sheet.DoModal()) == IDOK)
+
+	if (sheet.ShowModal() == wxID_OK)
 	{
 		// General page settings */
-		stc.showLongTime = pgGeneral.m_nShowTimecode;
-		stc.searchBlink  = pgGeneral.m_nBlink7Seg;
+		stc.showLongTime = pgGeneral->m_nShowTimecode;
+		stc.searchBlink  = pgGeneral->m_nBlink7Seg;
 
 		// MIDI parameters
-		stc.midiDevID = pgMIDI.m_nDeviceID;
+		stc.midiDevID = pgMIDI->m_nDeviceID;
 
 		// SMPTE parameters
-		stc.ref_freq = pgSMPTE.m_fRefClock;
-		stc.smpteFPS = pgSMPTE.m_fps;
+		stc.ref_freq = pgSMPTE->m_fRefClock;
+		stc.smpteFPS = pgSMPTE->m_fps;
 
 		// LOCATOR parameters
-		stc.jog_vel_near = pgLocator.m_nJogNear;
-		stc.jog_vel_mid = pgLocator.m_nJogMid;
-		stc.jog_vel_far = pgLocator.m_nJogFar;
+		stc.jog_vel_near = pgLocator->m_nJogNear;
+		stc.jog_vel_mid  = pgLocator->m_nJogMid;
+		stc.jog_vel_far  = pgLocator->m_nJogFar;
 
 		// PLAY parameters
-		dtc.play_lo_boost_pgain = pgPlay.m_fPlayBoostPGainLO;
-		dtc.play_lo_boost_igain = pgPlay.m_fPlayBoostIGainLO;
-		dtc.play_lo_boost_end = pgPlay.m_nPlayBoostEndVelLO;
-		dtc.play_hi_boost_pgain = pgPlay.m_fPlayBoostPGainHI;
-		dtc.play_hi_boost_igain = pgPlay.m_fPlayBoostIGainHI;
-		dtc.play_hi_boost_end = pgPlay.m_nPlayBoostEndVelHI;
-		dtc.pinch_settle_time = pgPlay.m_nPinchRollerSettleTime;
-		dtc.play_settle_time = pgPlay.m_nPlaySettleTime;
-		dtc.brake_settle_time = pgPlay.m_nBrakeSettleTime;
+		dtc.play_lo_boost_pgain = pgPlay->m_fPlayBoostPGainLO;
+		dtc.play_lo_boost_igain = pgPlay->m_fPlayBoostIGainLO;
+		dtc.play_lo_boost_end   = pgPlay->m_nPlayBoostEndVelLO;
+		dtc.play_hi_boost_pgain = pgPlay->m_fPlayBoostPGainHI;
+		dtc.play_hi_boost_igain = pgPlay->m_fPlayBoostIGainHI;
+		dtc.play_hi_boost_end   = pgPlay->m_nPlayBoostEndVelHI;
+		dtc.pinch_settle_time   = pgPlay->m_nPinchRollerSettleTime;
+		dtc.play_settle_time    = pgPlay->m_nPlaySettleTime;
+		dtc.brake_settle_time   = pgPlay->m_nBrakeSettleTime;
 
-		if (pgPlay.m_bBrakesStopPlay)
+		if (pgPlay->m_bBrakesStopPlay)
 			dtc.sysflags |= DTC_SF_BRAKES_STOP_PLAY;
 		else
 			dtc.sysflags &= ~(DTC_SF_BRAKES_STOP_PLAY);
 
-		if (pgPlay.m_bEngagePinchRoller)
+		if (pgPlay->m_bEngagePinchRoller)
 			dtc.sysflags |= DTC_SF_ENGAGE_PINCH_ROLLER;
 		else
 			dtc.sysflags &= ~(DTC_SF_ENGAGE_PINCH_ROLLER);
 
 		// TRANSPORT parameters
-		dtc.vel_detect_threshold = pgTransport.m_nVelocityDetectThreshold;
-		dtc.record_pulse_time = pgTransport.m_nRecordStrobePulseTime;
-		dtc.rechold_settle_time = pgTransport.m_nRecordHoldSettleTime;
-		dtc.debounce = pgTransport.m_nButtonDebounceTime;
+		dtc.vel_detect_threshold = pgTransport->m_nVelocityDetectThreshold;
+		dtc.record_pulse_time    = pgTransport->m_nRecordStrobePulseTime;
+		dtc.rechold_settle_time  = pgTransport->m_nRecordHoldSettleTime;
+		dtc.debounce             = pgTransport->m_nButtonDebounceTime;
 
 		// STOP parameters
-		dtc.stop_brake_torque = pgStop.m_nStopBrakeTorque;
+		dtc.stop_brake_torque = pgStop->m_nStopBrakeTorque;
 
-		if (pgStop.m_bLiftersAtStop)
+		if (pgStop->m_bLiftersAtStop)
 			dtc.sysflags |= DTC_SF_LIFTER_AT_STOP;
 		else
 			dtc.sysflags &= ~(DTC_SF_LIFTER_AT_STOP);
 
-		if (pgStop.m_BrakesAtStop)
+		if (pgStop->m_BrakesAtStop)
 			dtc.sysflags |= DTC_SF_BRAKES_AT_STOP;
 		else
 			dtc.sysflags &= ~(DTC_SF_BRAKES_AT_STOP);
 
-		if (pgStop.m_bEndOfTapeDetect)
+		if (pgStop->m_bEndOfTapeDetect)
 			dtc.sysflags |= DTC_SF_STOP_AT_TAPE_END;
 		else
 			dtc.sysflags &= ~(DTC_SF_STOP_AT_TAPE_END);
 
 		// TENSION parameters
-		dtc.stop_supply_tension = pgTensions.m_nSupplyStopTension;
-		dtc.shuttle_supply_tension = pgTensions.m_nSupplyShuttleTension;
-		dtc.play_hi_supply_tension = pgTensions.m_nSupplyPlayTensionHI;
-		dtc.play_lo_supply_tension = pgTensions.m_nSupplyPlayTensionLO;
-		dtc.thread_supply_tension = pgTensions.m_nSupplyThreadTension;
-		dtc.stop_takeup_tension = pgTensions.m_nTakeupStopTension;
-		dtc.shuttle_takeup_tension = pgTensions.m_nTakeupShuttleTension;
-		dtc.play_hi_takeup_tension = pgTensions.m_nTakeupPlayTensionHI;
-		dtc.play_lo_takeup_tension = pgTensions.m_nTakeupPlayTensionLO;
-		dtc.thread_takeup_tension = pgTensions.m_nTakeupThreadTension;
-		dtc.tension_sensor_gain = pgTensions.m_fTensionSensorGain;
-		dtc.tension_sensor_midscale1 = pgTensions.m_fTensionSensorMidScale1;
-		dtc.tension_sensor_midscale2 = pgTensions.m_fTensionSensorMidScale2;
-		dtc.reel_radius_gain = pgTensions.m_fReelRadiusGain;
-		dtc.reel_offset_gain = pgTensions.m_fReelOffsetGain;
+		dtc.stop_supply_tension      = pgTensions->m_nSupplyStopTension;
+		dtc.shuttle_supply_tension   = pgTensions->m_nSupplyShuttleTension;
+		dtc.play_hi_supply_tension   = pgTensions->m_nSupplyPlayTensionHI;
+		dtc.play_lo_supply_tension   = pgTensions->m_nSupplyPlayTensionLO;
+		dtc.thread_supply_tension    = pgTensions->m_nSupplyThreadTension;
+		dtc.stop_takeup_tension      = pgTensions->m_nTakeupStopTension;
+		dtc.shuttle_takeup_tension   = pgTensions->m_nTakeupShuttleTension;
+		dtc.play_hi_takeup_tension   = pgTensions->m_nTakeupPlayTensionHI;
+		dtc.play_lo_takeup_tension   = pgTensions->m_nTakeupPlayTensionLO;
+		dtc.thread_takeup_tension    = pgTensions->m_nTakeupThreadTension;
+		dtc.tension_sensor_gain      = pgTensions->m_fTensionSensorGain;
+		dtc.tension_sensor_midscale1 = pgTensions->m_fTensionSensorMidScale1;
+		dtc.tension_sensor_midscale2 = pgTensions->m_fTensionSensorMidScale2;
+		dtc.reel_radius_gain         = pgTensions->m_fReelRadiusGain;
+		dtc.reel_offset_gain         = pgTensions->m_fReelOffsetGain;
 
-		dtc.shuttle_fwd_holdback_gain = pgShuttle.m_fFwdBackTensionGain;
-		dtc.shuttle_rew_holdback_gain = pgShuttle.m_fRewBackTensionGain;
-		dtc.shuttle_velocity = pgShuttle.m_nShuttleVelocity;
-		dtc.shuttle_lib_velocity = pgShuttle.m_nLibWindVelocity;
-		dtc.shuttle_autoslow_velocity = pgShuttle.m_nAutoSlowVelocity;
-		dtc.autoslow_at_offset = pgShuttle.m_nAutoSlowAtOffset;
-		dtc.autoslow_at_velocity = pgShuttle.m_nAutoSlowAtVelocity;
-		dtc.lifter_settle_time = pgShuttle.m_nLifterSettleTime;
-		dtc.shuttle_servo_pgain = pgShuttle.m_fShuttlePGain;
-		dtc.shuttle_servo_igain = pgShuttle.m_fShuttleIGain;
-		dtc.shuttle_servo_dgain = pgShuttle.m_fShuttleDGain;
-
-		//pDocument->SetModifiedFlag(TRUE);
+		dtc.shuttle_fwd_holdback_gain = pgShuttle->m_fFwdBackTensionGain;
+		dtc.shuttle_rew_holdback_gain = pgShuttle->m_fRewBackTensionGain;
+		dtc.shuttle_velocity          = pgShuttle->m_nShuttleVelocity;
+		dtc.shuttle_lib_velocity      = pgShuttle->m_nLibWindVelocity;
+		dtc.shuttle_autoslow_velocity = pgShuttle->m_nAutoSlowVelocity;
+		dtc.autoslow_at_offset        = pgShuttle->m_nAutoSlowAtOffset;
+		dtc.autoslow_at_velocity      = pgShuttle->m_nAutoSlowAtVelocity;
+		dtc.lifter_settle_time        = pgShuttle->m_nLifterSettleTime;
+		dtc.shuttle_servo_pgain       = pgShuttle->m_fShuttlePGain;
+		dtc.shuttle_servo_igain       = pgShuttle->m_fShuttleIGain;
+		dtc.shuttle_servo_dgain       = pgShuttle->m_fShuttleDGain;
 
 		// Save the new parameters to the machine
 		GetSocketCommand().MachineConfigSet(stc, dtc);
 	}
-#endif // 0
 }
 
 void MainFrame::OnUpdateMachineConfiguration(wxUpdateUIEvent& event)
@@ -2388,19 +2396,26 @@ void MainFrame::OnUpdateMachineConfiguration(wxUpdateUIEvent& event)
 
 void MainFrame::OnMachineStore(wxCommandEvent& event)
 {
-#if 0
-	DWORD rc;
+	wxSocketError rc;
+    wxString strMessage;
 
-	if (AfxMessageBox(IDS_MACHINE_CONFIG_STORE, MB_YESNO | MB_ICONEXCLAMATION) == IDYES)
+    strMessage = "Save all current machine configuration parameters in memory to EEPROM memory?\n\n"\
+                 "The current parameters will be stored in EPROM and used as "\
+                 "the default values next power-up!";
+
+	if (wxMessageBox(strMessage, "Confirm Action", wxYES_NO | wxICON_INFORMATION) == wxYES)
 	{
 		// Store STC/DTC config to defaults
 
 		rc = GetSocketCommand().MachineConfig(1);
 
-		if (rc != ERROR_SUCCESS)
-			AfxMessageBox(IDS_ERROR_STORE_CONFIG, MB_OK | MB_ICONSTOP);
+		if (rc == wxSOCKET_NOERROR)
+		{
+            strMessage = "Error storing STC/DTC configuration data!";
+
+			wxMessageBox(strMessage, "Error", wxOK | wxICON_STOP);
+		}
 	}
-#endif // 0
 }
 
 void MainFrame::OnUpdateMachineStore(wxUpdateUIEvent& event)
@@ -2413,19 +2428,25 @@ void MainFrame::OnUpdateMachineStore(wxUpdateUIEvent& event)
 
 void MainFrame::OnMachineRecall(wxCommandEvent& event)
 {
-#if 0
-	DWORD rc;
+	wxSocketError rc;
+    wxString strMessage;
 
-	if (AfxMessageBox(IDS_MACHINE_CONFIG_RECALL, MB_YESNO | MB_ICONEXCLAMATION) == IDYES)
+    strMessage = "Recall default machine configuration parameters from EEPROM memory?\n\n"\
+                 "All machine configuration parameters currently in memory will be replaced!";
+
+	if (wxMessageBox(strMessage, "Confirm Action", wxYES_NO | wxICON_INFORMATION) == wxYES)
 	{
 		// Recall STC/DTC config from EPROM
 
 		rc = GetSocketCommand().MachineConfig(0);
 
-		if (rc != ERROR_SUCCESS)
-			AfxMessageBox(IDS_ERROR_RECALL_CONFIG, MB_OK | MB_ICONSTOP);
+		if (rc != wxSOCKET_NOERROR)
+        {
+            strMessage = "Error recalling STC/DTC configuration data!";
+
+        	wxMessageBox(strMessage, "Error", wxOK | wxICON_STOP);
+        }
 	}
-#endif // 0
 }
 
 void MainFrame::OnUpdateMachineRecall(wxUpdateUIEvent& event)
@@ -2438,44 +2459,37 @@ void MainFrame::OnUpdateMachineRecall(wxUpdateUIEvent& event)
 
 void MainFrame::OnMachineResetdefaults(wxCommandEvent& event)
 {
-#if 0
-	DWORD rc;
+	wxSocketError rc;
+    wxString strMessage;
 
-	if (AfxMessageBox(IDS_MACHINE_CONFIG_RESET, MB_YESNO | MB_ICONEXCLAMATION) == IDYES)
+    strMessage = "Reset all machine parameters to the default configuration?\n\n"\
+                 "You must save the settings afterward if you wish to store "\
+                 "these as the default power-up values.";
+
+	if (wxMessageBox(strMessage, "Confirm Action", wxYES_NO | wxICON_INFORMATION) == wxYES)
 	{
 		// Reset all STC & DTC parameters to default values
 		rc = GetSocketCommand().MachineConfig(2);
 
 		if (rc != wxSOCKET_NOERROR)
 		{
-			AfxMessageBox(IDS_ERROR_RESET_CONFIG, MB_OK | MB_ICONSTOP);
+            strMessage = "Error resetting STC/DTC configuration data!";
+
+			wxMessageBox(strMessage, "Error", wxOK | wxICON_STOP);
 		}
 		else
 		{
-			if (rc != wxSOCKET_NOERROR)
-			{
-				AfxMessageBox(IDS_ERROR_RECALL_CONFIG, MB_OK | MB_ICONSTOP);
-			}
-			else
-			{
-				CDRCWINDoc* pDocument = (CDRCWINDoc*)GetActiveDocument();
+            STC_CONFIG_DATA& stc = wxGetApp().GetSTCConfigData();
+            DTC_CONFIG_DATA& dtc = wxGetApp().GetDTCConfigData();
 
-				if (pDocument)
-				{
-					STC_CONFIG_DATA& stc = pDocument->GetSTCConfigData();
-					DTC_CONFIG_DATA& dtc = pDocument->GetDTCConfigData();
+            // Now read the new default STC & STC configuration parameter
+            // values back from the from the machine into our document
+            // configuration memory buffers. The document can then be
+            // saved to disk with all the configuration parameters.
 
-					// Now read the new default STC & STC configuration parameter
-					// values back from the from the machine into our document
-					// configuration memory buffers. The document can then be
-					// saved to disk with all the configuration parameters.
-
-					rc = GetSocketCommand().MachineConfigGet(stc, dtc);
-				}
-			}
+            rc = GetSocketCommand().MachineConfigGet(stc, dtc);
 		}
 	}
-#endif // 0
 }
 
 void MainFrame::OnUpdateMachineResetdefaults(wxUpdateUIEvent& event)

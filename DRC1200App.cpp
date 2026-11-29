@@ -20,8 +20,11 @@ DRC1200App::DRC1200App()
 	m_panelTime     = nullptr;
 	m_panelOption   = nullptr;
 	m_panelVelocity = nullptr;
-    m_trackCount    = STC_MAX_TRACKS;
     m_dcsFound      = false;
+    m_trackCount    = STC_MAX_TRACKS;
+
+	memset(&m_stcConfig, 0, sizeof(m_stcConfig));
+    memset(&m_dtcConfig, 0, sizeof(m_dtcConfig));
 
 	// Generic colors
 	m_colorBlack.SetRGB(0x000000);
