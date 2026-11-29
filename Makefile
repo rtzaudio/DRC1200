@@ -40,9 +40,9 @@ OBJDIR_RELEASE = obj/Release
 DEP_RELEASE = 
 OUT_RELEASE = bin/Release/DRC1200
 
-OBJ_DEBUG = $(OBJDIR_DEBUG)/VelocityPanel.o $(OBJDIR_DEBUG)/TrackFrame.o $(OBJDIR_DEBUG)/TimePanel.o $(OBJDIR_DEBUG)/STCCommand.o $(OBJDIR_DEBUG)/ConnectDialog.o $(OBJDIR_DEBUG)/MainFramePanel.o $(OBJDIR_DEBUG)/MainFrameMenu.o $(OBJDIR_DEBUG)/MainFrameHelper.o $(OBJDIR_DEBUG)/MainFrame.o $(OBJDIR_DEBUG)/DRC1200App.o
+OBJ_DEBUG = $(OBJDIR_DEBUG)/MainFramePanel.o $(OBJDIR_DEBUG)/VelocityPanel.o $(OBJDIR_DEBUG)/TrackFrame.o $(OBJDIR_DEBUG)/TimePanel.o $(OBJDIR_DEBUG)/STCCommand.o $(OBJDIR_DEBUG)/PropPages.o $(OBJDIR_DEBUG)/ConnectDialog.o $(OBJDIR_DEBUG)/MainFrameMenu.o $(OBJDIR_DEBUG)/MainFrameHelper.o $(OBJDIR_DEBUG)/MainFrame.o $(OBJDIR_DEBUG)/EditTapeTimeDlg.o $(OBJDIR_DEBUG)/EditSMPTETimeDlg.o $(OBJDIR_DEBUG)/DRC1200App.o
 
-OBJ_RELEASE = $(OBJDIR_RELEASE)/VelocityPanel.o $(OBJDIR_RELEASE)/TrackFrame.o $(OBJDIR_RELEASE)/TimePanel.o $(OBJDIR_RELEASE)/STCCommand.o $(OBJDIR_RELEASE)/ConnectDialog.o $(OBJDIR_RELEASE)/MainFramePanel.o $(OBJDIR_RELEASE)/MainFrameMenu.o $(OBJDIR_RELEASE)/MainFrameHelper.o $(OBJDIR_RELEASE)/MainFrame.o $(OBJDIR_RELEASE)/DRC1200App.o
+OBJ_RELEASE = $(OBJDIR_RELEASE)/MainFramePanel.o $(OBJDIR_RELEASE)/VelocityPanel.o $(OBJDIR_RELEASE)/TrackFrame.o $(OBJDIR_RELEASE)/TimePanel.o $(OBJDIR_RELEASE)/STCCommand.o $(OBJDIR_RELEASE)/PropPages.o $(OBJDIR_RELEASE)/ConnectDialog.o $(OBJDIR_RELEASE)/MainFrameMenu.o $(OBJDIR_RELEASE)/MainFrameHelper.o $(OBJDIR_RELEASE)/MainFrame.o $(OBJDIR_RELEASE)/EditTapeTimeDlg.o $(OBJDIR_RELEASE)/EditSMPTETimeDlg.o $(OBJDIR_RELEASE)/DRC1200App.o
 
 all: debug release
 
@@ -59,6 +59,9 @@ debug: before_debug out_debug after_debug
 out_debug: before_debug $(OBJ_DEBUG) $(DEP_DEBUG)
 	$(LD) $(LIBDIR_DEBUG) -o $(OUT_DEBUG) $(OBJ_DEBUG)  $(LDFLAGS_DEBUG) $(LIB_DEBUG)
 
+$(OBJDIR_DEBUG)/MainFramePanel.o: MainFramePanel.cpp
+	$(CXX) $(CFLAGS_DEBUG) $(INC_DEBUG) -c MainFramePanel.cpp -o $(OBJDIR_DEBUG)/MainFramePanel.o
+
 $(OBJDIR_DEBUG)/VelocityPanel.o: VelocityPanel.cpp
 	$(CXX) $(CFLAGS_DEBUG) $(INC_DEBUG) -c VelocityPanel.cpp -o $(OBJDIR_DEBUG)/VelocityPanel.o
 
@@ -71,11 +74,11 @@ $(OBJDIR_DEBUG)/TimePanel.o: TimePanel.cpp
 $(OBJDIR_DEBUG)/STCCommand.o: STCCommand.cpp
 	$(CXX) $(CFLAGS_DEBUG) $(INC_DEBUG) -c STCCommand.cpp -o $(OBJDIR_DEBUG)/STCCommand.o
 
+$(OBJDIR_DEBUG)/PropPages.o: PropPages.cpp
+	$(CXX) $(CFLAGS_DEBUG) $(INC_DEBUG) -c PropPages.cpp -o $(OBJDIR_DEBUG)/PropPages.o
+
 $(OBJDIR_DEBUG)/ConnectDialog.o: ConnectDialog.cpp
 	$(CXX) $(CFLAGS_DEBUG) $(INC_DEBUG) -c ConnectDialog.cpp -o $(OBJDIR_DEBUG)/ConnectDialog.o
-
-$(OBJDIR_DEBUG)/MainFramePanel.o: MainFramePanel.cpp
-	$(CXX) $(CFLAGS_DEBUG) $(INC_DEBUG) -c MainFramePanel.cpp -o $(OBJDIR_DEBUG)/MainFramePanel.o
 
 $(OBJDIR_DEBUG)/MainFrameMenu.o: MainFrameMenu.cpp
 	$(CXX) $(CFLAGS_DEBUG) $(INC_DEBUG) -c MainFrameMenu.cpp -o $(OBJDIR_DEBUG)/MainFrameMenu.o
@@ -85,6 +88,12 @@ $(OBJDIR_DEBUG)/MainFrameHelper.o: MainFrameHelper.cpp
 
 $(OBJDIR_DEBUG)/MainFrame.o: MainFrame.cpp
 	$(CXX) $(CFLAGS_DEBUG) $(INC_DEBUG) -c MainFrame.cpp -o $(OBJDIR_DEBUG)/MainFrame.o
+
+$(OBJDIR_DEBUG)/EditTapeTimeDlg.o: EditTapeTimeDlg.cpp
+	$(CXX) $(CFLAGS_DEBUG) $(INC_DEBUG) -c EditTapeTimeDlg.cpp -o $(OBJDIR_DEBUG)/EditTapeTimeDlg.o
+
+$(OBJDIR_DEBUG)/EditSMPTETimeDlg.o: EditSMPTETimeDlg.cpp
+	$(CXX) $(CFLAGS_DEBUG) $(INC_DEBUG) -c EditSMPTETimeDlg.cpp -o $(OBJDIR_DEBUG)/EditSMPTETimeDlg.o
 
 $(OBJDIR_DEBUG)/DRC1200App.o: DRC1200App.cpp
 	$(CXX) $(CFLAGS_DEBUG) $(INC_DEBUG) -c DRC1200App.cpp -o $(OBJDIR_DEBUG)/DRC1200App.o
@@ -105,6 +114,9 @@ release: before_release out_release after_release
 out_release: before_release $(OBJ_RELEASE) $(DEP_RELEASE)
 	$(LD) $(LIBDIR_RELEASE) -o $(OUT_RELEASE) $(OBJ_RELEASE)  $(LDFLAGS_RELEASE) $(LIB_RELEASE)
 
+$(OBJDIR_RELEASE)/MainFramePanel.o: MainFramePanel.cpp
+	$(CXX) $(CFLAGS_RELEASE) $(INC_RELEASE) -c MainFramePanel.cpp -o $(OBJDIR_RELEASE)/MainFramePanel.o
+
 $(OBJDIR_RELEASE)/VelocityPanel.o: VelocityPanel.cpp
 	$(CXX) $(CFLAGS_RELEASE) $(INC_RELEASE) -c VelocityPanel.cpp -o $(OBJDIR_RELEASE)/VelocityPanel.o
 
@@ -117,11 +129,11 @@ $(OBJDIR_RELEASE)/TimePanel.o: TimePanel.cpp
 $(OBJDIR_RELEASE)/STCCommand.o: STCCommand.cpp
 	$(CXX) $(CFLAGS_RELEASE) $(INC_RELEASE) -c STCCommand.cpp -o $(OBJDIR_RELEASE)/STCCommand.o
 
+$(OBJDIR_RELEASE)/PropPages.o: PropPages.cpp
+	$(CXX) $(CFLAGS_RELEASE) $(INC_RELEASE) -c PropPages.cpp -o $(OBJDIR_RELEASE)/PropPages.o
+
 $(OBJDIR_RELEASE)/ConnectDialog.o: ConnectDialog.cpp
 	$(CXX) $(CFLAGS_RELEASE) $(INC_RELEASE) -c ConnectDialog.cpp -o $(OBJDIR_RELEASE)/ConnectDialog.o
-
-$(OBJDIR_RELEASE)/MainFramePanel.o: MainFramePanel.cpp
-	$(CXX) $(CFLAGS_RELEASE) $(INC_RELEASE) -c MainFramePanel.cpp -o $(OBJDIR_RELEASE)/MainFramePanel.o
 
 $(OBJDIR_RELEASE)/MainFrameMenu.o: MainFrameMenu.cpp
 	$(CXX) $(CFLAGS_RELEASE) $(INC_RELEASE) -c MainFrameMenu.cpp -o $(OBJDIR_RELEASE)/MainFrameMenu.o
@@ -131,6 +143,12 @@ $(OBJDIR_RELEASE)/MainFrameHelper.o: MainFrameHelper.cpp
 
 $(OBJDIR_RELEASE)/MainFrame.o: MainFrame.cpp
 	$(CXX) $(CFLAGS_RELEASE) $(INC_RELEASE) -c MainFrame.cpp -o $(OBJDIR_RELEASE)/MainFrame.o
+
+$(OBJDIR_RELEASE)/EditTapeTimeDlg.o: EditTapeTimeDlg.cpp
+	$(CXX) $(CFLAGS_RELEASE) $(INC_RELEASE) -c EditTapeTimeDlg.cpp -o $(OBJDIR_RELEASE)/EditTapeTimeDlg.o
+
+$(OBJDIR_RELEASE)/EditSMPTETimeDlg.o: EditSMPTETimeDlg.cpp
+	$(CXX) $(CFLAGS_RELEASE) $(INC_RELEASE) -c EditSMPTETimeDlg.cpp -o $(OBJDIR_RELEASE)/EditSMPTETimeDlg.o
 
 $(OBJDIR_RELEASE)/DRC1200App.o: DRC1200App.cpp
 	$(CXX) $(CFLAGS_RELEASE) $(INC_RELEASE) -c DRC1200App.cpp -o $(OBJDIR_RELEASE)/DRC1200App.o
