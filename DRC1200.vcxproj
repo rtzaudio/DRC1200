@@ -29,6 +29,7 @@
     <ClCompile Include="MainFrameHelper.cpp" />
     <ClCompile Include="MainFrameMenu.cpp" />
     <ClCompile Include="MainFramePanel.cpp" />
+    <ClCompile Include="PropPages.cpp" />
     <ClCompile Include="STCCommand.cpp" />
     <ClCompile Include="TimePanel.cpp" />
     <ClCompile Include="TrackFrame.cpp" />
@@ -40,6 +41,7 @@
     <ClInclude Include="EditSMPTETimeDlg.h" />
     <ClInclude Include="EditTapeTimeDlg.h" />
     <ClInclude Include="MainFrame.h" />
+    <ClInclude Include="PropPages.h" />
     <ClInclude Include="resource.h" />
     <ClInclude Include="STC1200TCP.h" />
     <ClInclude Include="STCCommand.h" />
