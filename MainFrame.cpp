@@ -602,7 +602,7 @@ void MainFrame::HandleReceiveData(void)
 
 void MainFrame::GetSerialNumberString(wxString& str, uint8_t* sn)
 {
-	str.Format(wxT("%02X%02X%02X%02X-%02X%02X%02X%02X-%02X%02X%02X%02X-%02X%02X%02X%02X"),
+	str.Printf(wxT("%02X%02X%02X%02X-%02X%02X%02X%02X-%02X%02X%02X%02X-%02X%02X%02X%02X"),
 		sn[0], sn[1], sn[2], sn[3],
 		sn[4], sn[5], sn[6], sn[7],
 		sn[8], sn[9], sn[10], sn[11],
@@ -614,7 +614,7 @@ void MainFrame::GetSerialNumberString(wxString& str, uint8_t* sn)
 
 void MainFrame::GetMACString(wxString& str, uint8_t* mac)
 {
-	str.Format(wxT("%02X-%02X-%02X-%02X-%02X-%02X"),
+	str.Printf(wxT("%02X-%02X-%02X-%02X-%02X-%02X"),
 		mac[0], mac[1], mac[2],
 		mac[3], mac[4], mac[5]);
 }
@@ -2193,12 +2193,12 @@ void MainFrame::OnMachineConfiguration(wxCommandEvent& event)
 	wxString strSTCVersion;
 	wxString strDTCVersion;
 
-	strSTCVersion.Format(_T("v%u.%02u.%03u"),
+	strSTCVersion.Printf(_T("v%u.%02u.%03u"),
 		(stc.version >> 16),
 		(stc.version & 0xFF),
 		stc.build);
 
-	strDTCVersion.Format(_T("v%u.%02u.%03u"),
+	strDTCVersion.Printf(_T("v%u.%02u.%03u"),
 		(dtc.version >> 16),
 		(dtc.version & 0xFF),
 		dtc.build);

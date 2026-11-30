@@ -95,17 +95,22 @@ wxSocketError STCCommand::VersionGet(
 	Write(&msg, sizeof(msg));
 	Read(&msg, sizeof(msg));
 
+	// return STC version
 	if (rev_stc)
 		*rev_stc = msg.version_stc;
+	
+	// return DTC version
 	if (rev_dtc)
 		*rev_dtc = msg.version_dtc;
 
 	// return MAC address
 	if (mac)
 		memcpy(mac, msg.macaddr, 6);
+
 	// return STC serial number
 	if (sn_stc)
 		memcpy(sn_stc, msg.sernum_stc, 16);
+
 	// return DTC serial number
 	if (sn_dtc)
 		memcpy(sn_dtc, msg.sernum_dtc, 16);
@@ -641,6 +646,15 @@ wxSocketError STCCommand::MachineConfig(uint32_t opcode)
 	Write(&msg, sizeof(msg));
 	Read(&msg, sizeof(msg));
 
+	if (!Error())
+	{
+		/* Check if the STC IPC to the DTC failed */
+		if (msg.hdr.status != 0)
+		{
+			se = wxSOCKET_TIMEDOUT;
+		}
+	}
+
 	return se;
 }
 
@@ -668,8 +682,20 @@ wxSocketError STCCommand::MachineConfigGet(STC_CONFIG_DATA& stc, DTC_CONFIG_DATA
 
 	Read(&msg, msg.hdr.length);
 
-    memcpy(&stc, &msg.stc, sizeof(STC_CONFIG_DATA));
-    memcpy(&dtc, &msg.dtc, sizeof(DTC_CONFIG_DATA));
+	if (!Error())
+	{
+		/* Check if the STC IPC to the DTC failed */
+		if (msg.hdr.status != 0)
+		{
+			se = wxSOCKET_TIMEDOUT;
+		}
+		else
+		{
+			memcpy(&stc, &msg.stc, sizeof(STC_CONFIG_DATA));
+			memcpy(&dtc, &msg.dtc, sizeof(DTC_CONFIG_DATA));
+
+		}
+	}
 
 	return se;
 }
@@ -694,6 +720,15 @@ wxSocketError STCCommand::MachineConfigSet(STC_CONFIG_DATA& stc, DTC_CONFIG_DATA
 
 	Write(&msg, msg.hdr.length);
 	Read(&msg, msg.hdr.length);
+
+	if (!Error())
+	{
+		/* Check if the STC IPC to the DTC failed */
+		if (msg.hdr.status != 0)
+		{
+			se = wxSOCKET_TIMEDOUT;
+		}
+	}
 
 	return se;
 }
