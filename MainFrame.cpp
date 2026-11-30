@@ -153,6 +153,8 @@ EVT_UPDATE_UI(ID_GENERATOR_EDITTIME, MainFrame::OnUpdateGeneratorEdittime)
 // View Menu
 EVT_MENU(ID_VIEW_SHOWTRACKS, MainFrame::OnViewShowTracks)
 EVT_UPDATE_UI(ID_VIEW_SHOWTRACKS, MainFrame::OnUpdateUIViewShowTracks)
+EVT_MENU(ID_VIEW_SHOWTIMECODE, MainFrame::OnViewShowTimecode)
+EVT_UPDATE_UI(ID_VIEW_SHOWTIMECODE, MainFrame::OnUpdateUIViewShowTimecode)
 EVT_MENU(ID_MACHINE_CONFIGURATION, MainFrame::OnMachineConfiguration)
 EVT_UPDATE_UI(ID_MACHINE_CONFIGURATION, MainFrame::OnUpdateMachineConfiguration)
 EVT_MENU(ID_MACHINE_STORE, MainFrame::OnMachineStore)
@@ -184,6 +186,7 @@ MainFrame::MainFrame() :
 	m_bRecord = false;
     m_bConfirmZeroReset = true;
     m_bShowTracks = true;
+	m_bShowTimecode = true;
     m_bConnected = false;
 	m_nRxPacketCount = 0;
 	m_velSampleIndex = 0;
@@ -229,6 +232,7 @@ MainFrame::MainFrame() :
     config->Read(_("LibWind"), &m_bLibWind);
     config->Read(_("ConfirmZeroReset"), &m_bConfirmZeroReset);
     config->Read(_("ShowTracks"), &m_bShowTracks);
+	config->Read(_("ShowTimecode"), &m_bShowTimecode);
 
     //SetIcon(wxICON(DRC1200));
 	CreateMenuBar();
@@ -300,6 +304,7 @@ MainFrame::~MainFrame()
 {
 	wxConfig* config = wxGetApp().GetConfig();
 
+	config->Write(_("ShowTimecode"), m_bShowTimecode);
     config->Write(_("ShowTracks"), m_bShowTracks);
     config->Write(_("AutoPlay"), m_bAutoPlay);
     config->Write(_("AutoConnect"), m_bAutoConnect);
@@ -2143,6 +2148,19 @@ void MainFrame::OnUpdateUIViewShowTracks(wxUpdateUIEvent& event)
 	event.Check(m_trackFrame->IsVisible());
 }
 
+void MainFrame::OnViewShowTimecode(wxCommandEvent& event)
+{
+	m_bShowTimecode = (event.IsChecked()) ? true : false;
+	// Update the time panel display control	
+	m_panelLeft->Refresh();
+}
+
+void MainFrame::OnUpdateUIViewShowTimecode(wxUpdateUIEvent& event)
+{
+	event.Enable(true);
+	event.Check(m_bShowTimecode);
+}
+
 // =========================================================================
 // VIEW - CONFIGURATION
 
@@ -2172,8 +2190,8 @@ void MainFrame::OnMachineConfiguration(wxCommandEvent& event)
 
 	if (rc != wxSOCKET_NOERROR)
 	{
-        strMessage = "Recall default track configuration parameters from EEPROM memory?\n\n"\
-                     "All track configuration parameters currently in memory will be replaced!";
+		strMessage = "Error reading configuration data from DTC!\n\n"\
+					 "Make sure the DTC card is installed and working properly";
         wxMessageBox(strMessage, wxT("Error"), wxOK | wxICON_STOP);
 		return;
 	}

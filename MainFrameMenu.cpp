@@ -257,7 +257,12 @@ void MainFrame::CreateMenuBar(void)
 	menuView->AppendCheckItem(ID_VIEW_SHOWTRACKS,
 		wxT("&Track Window"),
 		wxT("Hide/Show Track Assign Window"));
-    menuView->AppendSeparator();
+
+	menuView->AppendCheckItem(ID_VIEW_SHOWTIMECODE,
+		wxT("&Timecode"),
+		wxT("Hide/Show Timecode if available"));
+
+	menuView->AppendSeparator();
 
 	menuMachine->Append(ID_MACHINE_CONFIGURATION, wxT("Configuration..."));
     menuMachine->AppendSeparator();

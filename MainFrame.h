@@ -162,6 +162,8 @@ public:
 	{ return IsTransportMode(STC_MODE_HALT); }
 	bool IsTransportThreadMode(void)
 	{ return IsTransportMode(STC_MODE_THREAD); }
+	bool IsShowTimecode(void)
+	{ return m_bShowTimecode; }
 
 	uint32_t GetLocatorButtonMask(void)
 	{ return m_state.ledMaskButton; }
@@ -321,6 +323,8 @@ private:
 	void OnUpdateUILocatorAutoPlay(wxUpdateUIEvent& event);
 	void OnViewShowTracks(wxCommandEvent& WXUNUSED(event));
 	void OnUpdateUIViewShowTracks(wxUpdateUIEvent& event);
+	void OnViewShowTimecode(wxCommandEvent& WXUNUSED(event));
+	void OnUpdateUIViewShowTimecode(wxUpdateUIEvent& event);
     void OnCheckLibraryWind(wxCommandEvent& WXUNUSED(event));
 	void OnUpdateUICheckLibraryWind(wxUpdateUIEvent& event);
 	void OnCheckAutoPlay(wxCommandEvent& event);

@@ -234,22 +234,25 @@ void TimePanel::Draw(wxDC& dc)
 
 	dc.SetTextForeground(colorText);
 
-	if (state.hardwareFlags & STC_HF_SMPTE)
+	if (wxGetApp().GetMainFrame()->IsShowTimecode())
 	{
-        dc.SetFont(mono4);
+		if (state.hardwareFlags & STC_HF_SMPTE)
+		{
+			dc.SetFont(mono4);
 
-		str.Printf(wxT("T/C %2.2u:%2.2u:%2.2u:%2.2u"),
-			state.smpteTime.hour,
-			state.smpteTime.mins,
-			state.smpteTime.secs,
-			state.smpteTime.frame);
+			str.Printf(wxT("T/C %2.2u:%2.2u:%2.2u:%2.2u"),
+				state.smpteTime.hour,
+				state.smpteTime.mins,
+				state.smpteTime.secs,
+				state.smpteTime.frame);
 
-        sizeText = dc.GetTextExtent(str);
+			sizeText = dc.GetTextExtent(str);
 
-		xpos = (size.GetWidth() >> 1) - (sizeText.GetWidth() >> 1);
-        ypos = size.GetHeight() - (dc.GetCharHeight() + dc.FromDIP(10));
+			xpos = (size.GetWidth() >> 1) - (sizeText.GetWidth() >> 1);
+			ypos = size.GetHeight() - (dc.GetCharHeight() + dc.FromDIP(10));
 
-		dc.DrawText(str, xpos, ypos);
+			dc.DrawText(str, xpos, ypos);
+		}
 	}
 
     // ------------------------------------------------------
