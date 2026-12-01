@@ -175,6 +175,11 @@ void MainFrame::UpdateTransportButtonDelta(TransportButton* button, uint32_t mas
 ///////////////////////////////////////////////////////////////////////////////
 //
 
+void MainFrame::ResetLocateButtonStates()
+{
+    m_state_prev.ledMaskButton = 0;
+}
+
 void MainFrame::UpdateLocateButtonStates(bool repaint)
 {
     wxColor color;

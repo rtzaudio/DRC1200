@@ -195,13 +195,15 @@ public:
 
 	OptionPanel* GetOptionPanel(void)
 	{ return m_panelOptions; }
-
+	
+	void ResetPrevStateBuffer();
     void ResetStateBuffer();
 
 	void UpdateTimePanel(void);
 	void UpdateVelocityPanel(void);
     void UpdateTransportButtonStates(bool repain=false);
     void UpdateLocateButtonStates(bool repaint=false);
+	void ResetLocateButtonStates();
 
     bool IsTrackControllerReady(void);
     bool IsAnyTracksArmed(void);

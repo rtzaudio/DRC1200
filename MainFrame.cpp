@@ -330,8 +330,17 @@ void MainFrame::ResetStateBuffer()
 	m_nRxPacketCount = 0;
 }
 
+void MainFrame::ResetPrevStateBuffer()
+{
+
+	memset(&m_state_prev, 0, sizeof(STC_STATE_MSG));
+}
+
+
 void MainFrame::UpdateAllControls()
 {
+	ResetPrevStateBuffer();
+
     // Update all buttons
     UpdateTimePanel();
     // Update velocity control
@@ -588,7 +597,7 @@ void MainFrame::HandleReceiveData(void)
 	// Update any Transport buttons
 	UpdateTransportButtonStates();
 	// Update any Locator buttons
-	UpdateLocateButtonStates();
+	UpdateLocateButtonStates(true);
 	// Update any track assignment buttons
 	m_trackFrame->UpdateTrackButtonStates();
 
