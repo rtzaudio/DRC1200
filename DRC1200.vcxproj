@@ -19,9 +19,6 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="ConnectDialog.cpp">
-      <RuntimeLibrary Condition="'$(Configuration)|$(Platform)'=='Release|x64'">MultiThreadedDLL</RuntimeLibrary>
-    </ClCompile>
     <ClCompile Include="EditSMPTETimeDlg.cpp" />
     <ClCompile Include="EditTapeTimeDlg.cpp" />
     <ClCompile Include="MainFrame.cpp" />
@@ -31,12 +28,12 @@
     <ClCompile Include="MainFramePanel.cpp" />
     <ClCompile Include="PropPages.cpp" />
     <ClCompile Include="STCCommand.cpp" />
+    <ClCompile Include="TcpConnectDlg.cpp" />
     <ClCompile Include="TimePanel.cpp" />
     <ClCompile Include="TrackFrame.cpp" />
     <ClCompile Include="VelocityPanel.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="ConnectDialog.h" />
     <ClInclude Include="DRC1200.h" />
     <ClInclude Include="EditSMPTETimeDlg.h" />
     <ClInclude Include="EditTapeTimeDlg.h" />
@@ -45,6 +42,7 @@
     <ClInclude Include="resource.h" />
     <ClInclude Include="STC1200TCP.h" />
     <ClInclude Include="STCCommand.h" />
+    <ClInclude Include="TcpConnectDlg.h" />
     <ClInclude Include="TimePanel.h" />
     <ClInclude Include="TrackFrame.h" />
     <ClInclude Include="VelocityPanel.h" />
