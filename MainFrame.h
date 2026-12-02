@@ -4,6 +4,7 @@
 #include "VelocityPanel.h"
 #include "STCCommand.h"
 //Dialogs
+#include "TcpConnectDlg.h"
 #include "EditSMPTETimeDlg.h"
 #include "EditTapeTimeDlg.h"
 #include "PropPages.h"
@@ -197,7 +198,7 @@ public:
 
 	OptionPanel* GetOptionPanel(void)
 	{ return m_panelOptions; }
-	
+
 	void ResetPrevStateBuffer();
     void ResetStateBuffer();
 
@@ -222,7 +223,7 @@ public:
 
 private:
 	void CreateMenuBar(void);
-	bool ConnectionOpen(wxSockAddress::Family family, wxString hostname);
+	bool ConnectionOpen(wxSockAddress::Family family, wxString hostname, int portnum);
 	void ConnectionClose(void);
 	void UpdateStatusBar(void);
 	void HandleReceiveData(void);

@@ -37,8 +37,6 @@
 		<Linker>
 			<Add option="`wx-config --libs`" />
 		</Linker>
-		<Unit filename="ConnectDialog.cpp" />
-		<Unit filename="ConnectDialog.h" />
 		<Unit filename="DRC1200.h" />
 		<Unit filename="DRC1200App.cpp" />
 		<Unit filename="EditSMPTETimeDlg.cpp" />
@@ -55,6 +53,8 @@
 		<Unit filename="STC1200TCP.h" />
 		<Unit filename="STCCommand.cpp" />
 		<Unit filename="STCCommand.h" />
+		<Unit filename="TcpConnectDlg.cpp" />
+		<Unit filename="TcpConnectDlg.h" />
 		<Unit filename="TimePanel.cpp" />
 		<Unit filename="TimePanel.h" />
 		<Unit filename="TrackFrame.cpp" />

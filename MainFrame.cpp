@@ -1,5 +1,5 @@
 #include "DRC1200.h"
-#include "ConnectDialog.h"
+#include "MainFrame.h"
 
 #ifndef __WXMSW__
 #include "res/DRC1200_16.xpm"
@@ -182,7 +182,7 @@ MainFrame::MainFrame() :
 {
 	m_bLibWind = false;
 	m_bAutoPlay = false;
-	m_bAutoConnect = true;
+	m_bAutoConnect = false;
 	m_bRecord = false;
     m_bConfirmZeroReset = true;
     m_bShowTracks = true;
@@ -227,12 +227,14 @@ MainFrame::MainFrame() :
 
     // Load config parameters
 	wxConfig* config = wxGetApp().GetConfig();
-    config->Read(_("AutoPlay"), &m_bAutoPlay);
-    config->Read(_("AutoConnect"), &m_bAutoConnect);
     config->Read(_("LibWind"), &m_bLibWind);
     config->Read(_("ConfirmZeroReset"), &m_bConfirmZeroReset);
     config->Read(_("ShowTracks"), &m_bShowTracks);
 	config->Read(_("ShowTimecode"), &m_bShowTimecode);
+    config->Read(_("AutoPlay"), &m_bAutoPlay);
+    config->Read(_("AutoConnect"), &m_bAutoConnect);
+    config->Read(_("Hostname"), &m_strHostname);
+    config->Read(_("PortNum"), &m_nPortNumber);
 
     //SetIcon(wxICON(DRC1200));
 	CreateMenuBar();
@@ -287,11 +289,8 @@ MainFrame::MainFrame() :
 
     if (m_bAutoConnect)
     {
-        wxString hostname = wxGetApp().m_strHostArg;
-
-        if (hostname.Length() > 0)
+        if (m_strHostname.Length() > 0)
         {
-            m_strHostname = hostname;
             wxCommandEvent* event = new wxCommandEvent(wxEVT_COMMAND_MENU_SELECTED, CONNECT_ID);
             wxQueueEvent(GetEventHandler(), event);
         }
@@ -310,6 +309,8 @@ MainFrame::~MainFrame()
     config->Write(_("AutoConnect"), m_bAutoConnect);
     config->Write(_("LibWind"), m_bLibWind);
     config->Write(_("ConfirmZeroReset"), m_bConfirmZeroReset);
+    config->Write(_("Hostname"), m_strHostname);
+    config->Write(_("PortNum"), m_nPortNumber);
 }
 
 bool MainFrame::Destroy()
@@ -364,13 +365,13 @@ void MainFrame::OnConnectEvent(wxCommandEvent& WXUNUSED(event))
 {
     if (m_strHostname.Length() > 0)
     {
-        ConnectionOpen(wxSockAddress::IPV4, m_strHostname);
+        ConnectionOpen(wxSockAddress::IPV4, m_strHostname, m_nPortNumber);
     }
 }
 
 // Open a network connection to a STC-1200 server out there somewhere
 
-bool MainFrame::ConnectionOpen(wxSockAddress::Family family, wxString hostname)
+bool MainFrame::ConnectionOpen(wxSockAddress::Family family, wxString hostname, int portnum)
 {
 	wxUnusedVar(family);			// unused in !wxUSE_IPV6 case
 	wxIPV4address addr4;
@@ -393,7 +394,7 @@ bool MainFrame::ConnectionOpen(wxSockAddress::Family family, wxString hostname)
     Bind(wxEVT_SOCKET, &MainFrame::OnSocketEvent, this, SOCKET_ID);
 
 	addr->Hostname(hostname);
-	addr->Service(m_nPortNumber);
+	addr->Service(portnum);
 
 	// we connect asynchronously and will get a wxSOCKET_CONNECTION event when
 	// the connection is really established
@@ -640,31 +641,33 @@ void MainFrame::OnConnectTcp(wxCommandEvent& WXUNUSED(event))
 {
 	wxConfig* config = wxGetApp().GetConfig();
 
-	wxString str;
-	wxString key = _("hostname");
+    config->Read(_("Hostname"), &m_strHostname);
+    config->Read(_("PortNum"), &m_nPortNumber);
+    config->Read(_("AutoConnect"), &m_bAutoConnect);
 
-    if (!config->Read(key, &str))
+    CTcpConnectDlg dlg(this);
+
+    dlg.m_strIPAddress = m_strHostname;
+    dlg.m_nPort        = m_nPortNumber;
+    dlg.m_bAutoConnect = m_bAutoConnect;
+
+    // Call the dialog to get the host and port to connect with
+
+    if (dlg.ShowModal() == wxID_OK)
     {
-        str = _("192.168.1.143");
+        m_nPortNumber  = dlg.m_nPort;
+        m_strHostname  = dlg.m_strIPAddress;
+        m_bAutoConnect = dlg.m_bAutoConnect;
+
+        // Save any changes to the INI file
+        config->Write(_("Hostname"), m_strHostname);
+        config->Write(_("PortNum"), m_nPortNumber);
+        config->Write(_("AutoConnect"), m_bAutoConnect);
+
+        config->Flush();
+
+        ConnectionOpen(wxSockAddress::IPV4, m_strHostname, m_nPortNumber);
     }
-
-    // Ask user for server address
-    wxString hostname = wxGetTextFromUser(
-            _("Enter the TCP/IP address of the MM1200 to connect with"),
-            _("Connect..."), str);
-
-	if (hostname.empty())
-	{
-		UpdateStatusBar();
-		return;
-	}
-
-	m_strHostname = hostname;
-
-    config->Write(key, hostname);
-    config->Flush();
-
-	ConnectionOpen(wxSockAddress::IPV4, hostname);
 }
 
 void MainFrame::OnUpdateUIConnectTcp(wxUpdateUIEvent& event)
@@ -2160,7 +2163,7 @@ void MainFrame::OnUpdateUIViewShowTracks(wxUpdateUIEvent& event)
 void MainFrame::OnViewShowTimecode(wxCommandEvent& event)
 {
 	m_bShowTimecode = (event.IsChecked()) ? true : false;
-	// Update the time panel display control	
+	// Update the time panel display control
 	m_panelLeft->Refresh();
 }
 

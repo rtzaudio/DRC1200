@@ -40,9 +40,9 @@ OBJDIR_RELEASE = obj/Release
 DEP_RELEASE = 
 OUT_RELEASE = bin/Release/DRC1200
 
-OBJ_DEBUG = $(OBJDIR_DEBUG)/MainFramePanel.o $(OBJDIR_DEBUG)/VelocityPanel.o $(OBJDIR_DEBUG)/TrackFrame.o $(OBJDIR_DEBUG)/TimePanel.o $(OBJDIR_DEBUG)/STCCommand.o $(OBJDIR_DEBUG)/PropPages.o $(OBJDIR_DEBUG)/ConnectDialog.o $(OBJDIR_DEBUG)/MainFrameMenu.o $(OBJDIR_DEBUG)/MainFrameHelper.o $(OBJDIR_DEBUG)/MainFrame.o $(OBJDIR_DEBUG)/EditTapeTimeDlg.o $(OBJDIR_DEBUG)/EditSMPTETimeDlg.o $(OBJDIR_DEBUG)/DRC1200App.o
+OBJ_DEBUG = $(OBJDIR_DEBUG)/MainFramePanel.o $(OBJDIR_DEBUG)/VelocityPanel.o $(OBJDIR_DEBUG)/TrackFrame.o $(OBJDIR_DEBUG)/TimePanel.o $(OBJDIR_DEBUG)/STCCommand.o $(OBJDIR_DEBUG)/PropPages.o $(OBJDIR_DEBUG)/TcpConnectDlg.o $(OBJDIR_DEBUG)/MainFrameMenu.o $(OBJDIR_DEBUG)/MainFrameHelper.o $(OBJDIR_DEBUG)/MainFrame.o $(OBJDIR_DEBUG)/EditTapeTimeDlg.o $(OBJDIR_DEBUG)/EditSMPTETimeDlg.o $(OBJDIR_DEBUG)/DRC1200App.o
 
-OBJ_RELEASE = $(OBJDIR_RELEASE)/MainFramePanel.o $(OBJDIR_RELEASE)/VelocityPanel.o $(OBJDIR_RELEASE)/TrackFrame.o $(OBJDIR_RELEASE)/TimePanel.o $(OBJDIR_RELEASE)/STCCommand.o $(OBJDIR_RELEASE)/PropPages.o $(OBJDIR_RELEASE)/ConnectDialog.o $(OBJDIR_RELEASE)/MainFrameMenu.o $(OBJDIR_RELEASE)/MainFrameHelper.o $(OBJDIR_RELEASE)/MainFrame.o $(OBJDIR_RELEASE)/EditTapeTimeDlg.o $(OBJDIR_RELEASE)/EditSMPTETimeDlg.o $(OBJDIR_RELEASE)/DRC1200App.o
+OBJ_RELEASE = $(OBJDIR_RELEASE)/MainFramePanel.o $(OBJDIR_RELEASE)/VelocityPanel.o $(OBJDIR_RELEASE)/TrackFrame.o $(OBJDIR_RELEASE)/TimePanel.o $(OBJDIR_RELEASE)/STCCommand.o $(OBJDIR_RELEASE)/PropPages.o $(OBJDIR_RELEASE)/TcpConnectDlg.o $(OBJDIR_RELEASE)/MainFrameMenu.o $(OBJDIR_RELEASE)/MainFrameHelper.o $(OBJDIR_RELEASE)/MainFrame.o $(OBJDIR_RELEASE)/EditTapeTimeDlg.o $(OBJDIR_RELEASE)/EditSMPTETimeDlg.o $(OBJDIR_RELEASE)/DRC1200App.o
 
 all: debug release
 
@@ -77,8 +77,8 @@ $(OBJDIR_DEBUG)/STCCommand.o: STCCommand.cpp
 $(OBJDIR_DEBUG)/PropPages.o: PropPages.cpp
 	$(CXX) $(CFLAGS_DEBUG) $(INC_DEBUG) -c PropPages.cpp -o $(OBJDIR_DEBUG)/PropPages.o
 
-$(OBJDIR_DEBUG)/ConnectDialog.o: ConnectDialog.cpp
-	$(CXX) $(CFLAGS_DEBUG) $(INC_DEBUG) -c ConnectDialog.cpp -o $(OBJDIR_DEBUG)/ConnectDialog.o
+$(OBJDIR_DEBUG)/TcpConnectDlg.o: TcpConnectDlg.cpp
+	$(CXX) $(CFLAGS_DEBUG) $(INC_DEBUG) -c TcpConnectDlg.cpp -o $(OBJDIR_DEBUG)/TcpConnectDlg.o
 
 $(OBJDIR_DEBUG)/MainFrameMenu.o: MainFrameMenu.cpp
 	$(CXX) $(CFLAGS_DEBUG) $(INC_DEBUG) -c MainFrameMenu.cpp -o $(OBJDIR_DEBUG)/MainFrameMenu.o
@@ -132,8 +132,8 @@ $(OBJDIR_RELEASE)/STCCommand.o: STCCommand.cpp
 $(OBJDIR_RELEASE)/PropPages.o: PropPages.cpp
 	$(CXX) $(CFLAGS_RELEASE) $(INC_RELEASE) -c PropPages.cpp -o $(OBJDIR_RELEASE)/PropPages.o
 
-$(OBJDIR_RELEASE)/ConnectDialog.o: ConnectDialog.cpp
-	$(CXX) $(CFLAGS_RELEASE) $(INC_RELEASE) -c ConnectDialog.cpp -o $(OBJDIR_RELEASE)/ConnectDialog.o
+$(OBJDIR_RELEASE)/TcpConnectDlg.o: TcpConnectDlg.cpp
+	$(CXX) $(CFLAGS_RELEASE) $(INC_RELEASE) -c TcpConnectDlg.cpp -o $(OBJDIR_RELEASE)/TcpConnectDlg.o
 
 $(OBJDIR_RELEASE)/MainFrameMenu.o: MainFrameMenu.cpp
 	$(CXX) $(CFLAGS_RELEASE) $(INC_RELEASE) -c MainFrameMenu.cpp -o $(OBJDIR_RELEASE)/MainFrameMenu.o

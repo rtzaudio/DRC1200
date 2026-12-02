@@ -33,7 +33,7 @@
 #include "STC1200TCP.h"
 
 #define VERSION_MAJOR	1
-#define VERSION_MINOR	12
+#define VERSION_MINOR	13
 #define VERSION_BUILD	100
 
 ///////////////////////////////////////////////////////////////////////////////
