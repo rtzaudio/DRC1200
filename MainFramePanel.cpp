@@ -180,6 +180,29 @@ void LocatorButton::OnLocatorButtonClicked(wxCommandEvent& event)
     }
 }
 
+void LocatorButton::OnButtonRightClick(wxMouseEvent& event)
+{
+	// Get pointer to MainFrame (passed in constructor or via wxGetApp)
+	wxWindow* mainFrame = wxGetApp().GetMainFrame();
+	
+	wxWindowID id = event.GetId() - ID_CUEPOINT_LOC0;
+
+	// Forward the event
+	if (mainFrame)
+	{
+		Refresh();
+
+		wxCommandEvent* event = new wxCommandEvent(wxEVT_COMMAND_MENU_SELECTED, ID_EDITTIME_LOC0 + id);
+
+		//event->SetEventObject(this);
+		wxQueueEvent(mainFrame->GetEventHandler(), event);
+	}
+
+	// Handle right-click here
+
+	event.Skip(); // Optional: allow default/context menu handling if needed
+}
+
 RightContainer::RightContainer(wxWindow* parent)
 	: wxPanel(parent, wxID_ANY, wxDefaultPosition, wxSize(-1, -1), wxBORDER_NONE)
 {
@@ -191,25 +214,63 @@ RightContainer::RightContainer(wxWindow* parent)
 
     panel->SetBackgroundColour(wxGetApp().m_colorPanel);
 
-	m_btnDigit0     = new LocatorButton(panel, ID_CUEPOINT_LOC0, wxT("0"));
-	m_btnDigit1     = new LocatorButton(panel, ID_CUEPOINT_LOC1, wxT("1"));
-	m_btnDigit2     = new LocatorButton(panel, ID_CUEPOINT_LOC2, wxT("2"));
-	m_btnDigit3     = new LocatorButton(panel, ID_CUEPOINT_LOC3, wxT("3"));
-	m_btnDigit4     = new LocatorButton(panel, ID_CUEPOINT_LOC4, wxT("4"));
-	m_btnDigit5     = new LocatorButton(panel, ID_CUEPOINT_LOC5, wxT("5"));
-	m_btnDigit6     = new LocatorButton(panel, ID_CUEPOINT_LOC6, wxT("6"));
-	m_btnDigit7     = new LocatorButton(panel, ID_CUEPOINT_LOC7, wxT("7"));
-	m_btnDigit8     = new LocatorButton(panel, ID_CUEPOINT_LOC8, wxT("8"));
-	m_btnDigit9     = new LocatorButton(panel, ID_CUEPOINT_LOC9, wxT("9"));
+	// Locate - 0 
+	m_btnDigit0 = new LocatorButton(panel, ID_CUEPOINT_LOC0, wxT("0"));
+	m_btnDigit0->Connect(wxEVT_RIGHT_DOWN, wxMouseEventHandler(LocatorButton::OnButtonRightClick), NULL, this);
+
+	// Locate - 1
+	m_btnDigit1 = new LocatorButton(panel, ID_CUEPOINT_LOC1, wxT("1"));
+	m_btnDigit1->Connect(wxEVT_RIGHT_DOWN, wxMouseEventHandler(LocatorButton::OnButtonRightClick), NULL, this);
+
+	// Locate - 2
+	m_btnDigit2 = new LocatorButton(panel, ID_CUEPOINT_LOC2, wxT("2"));
+	m_btnDigit2->Connect(wxEVT_RIGHT_DOWN, wxMouseEventHandler(LocatorButton::OnButtonRightClick), NULL, this);
+
+	// Locate - 3
+	m_btnDigit3 = new LocatorButton(panel, ID_CUEPOINT_LOC3, wxT("3"));
+	m_btnDigit3->Connect(wxEVT_RIGHT_DOWN, wxMouseEventHandler(LocatorButton::OnButtonRightClick), NULL, this);
+
+	// Locate - 4
+	m_btnDigit4 = new LocatorButton(panel, ID_CUEPOINT_LOC4, wxT("4"));
+	m_btnDigit4->Connect(wxEVT_RIGHT_DOWN, wxMouseEventHandler(LocatorButton::OnButtonRightClick), NULL, this);
+
+	// Locate - 5
+	m_btnDigit5 = new LocatorButton(panel, ID_CUEPOINT_LOC5, wxT("5"));
+	m_btnDigit5->Connect(wxEVT_RIGHT_DOWN, wxMouseEventHandler(LocatorButton::OnButtonRightClick), NULL, this);
+	
+	// Locate - 6
+	m_btnDigit6 = new LocatorButton(panel, ID_CUEPOINT_LOC6, wxT("6"));
+	m_btnDigit6->Connect(wxEVT_RIGHT_DOWN, wxMouseEventHandler(LocatorButton::OnButtonRightClick), NULL, this);
+
+	// Locate - 7
+	m_btnDigit7 = new LocatorButton(panel, ID_CUEPOINT_LOC7, wxT("7"));
+	m_btnDigit7->Connect(wxEVT_RIGHT_DOWN, wxMouseEventHandler(LocatorButton::OnButtonRightClick), NULL, this);
+
+	// Locate - 8
+	m_btnDigit8 = new LocatorButton(panel, ID_CUEPOINT_LOC8, wxT("8"));
+	m_btnDigit8->Connect(wxEVT_RIGHT_DOWN, wxMouseEventHandler(LocatorButton::OnButtonRightClick), NULL, this);
+
+	// Locate - 9
+	m_btnDigit9 = new LocatorButton(panel, ID_CUEPOINT_LOC9, wxT("9"));
+	m_btnDigit9->Connect(wxEVT_RIGHT_DOWN, wxMouseEventHandler(LocatorButton::OnButtonRightClick), NULL, this);
+
+	m_btnPunchIn = new LocatorButton(panel, ID_LOCATOR_PUNCHIN, wxT("Punch\nIn"));
+	m_btnPunchIn->Connect(wxEVT_RIGHT_DOWN, wxMouseEventHandler(LocatorButton::OnButtonRightClick), NULL, this);
+
+	m_btnPunchOut = new LocatorButton(panel, ID_LOCATOR_PUNCHOUT, wxT("Punch\nOut"));
+	m_btnPunchOut->Connect(wxEVT_RIGHT_DOWN, wxMouseEventHandler(LocatorButton::OnButtonRightClick), NULL, this);
+
+	m_btnMarkIn = new LocatorButton(panel, ID_LOCATOR_MARKIN, wxT("Mark\nIn"));
+	m_btnMarkIn->Connect(wxEVT_RIGHT_DOWN, wxMouseEventHandler(LocatorButton::OnButtonRightClick), NULL, this);
+
+	m_btnMarkOut = new LocatorButton(panel, ID_LOCATOR_MARKOUT, wxT("Mark\nOut"));
+	m_btnMarkOut->Connect(wxEVT_RIGHT_DOWN, wxMouseEventHandler(LocatorButton::OnButtonRightClick), NULL, this);
+
     m_btnZeroReturn = new LocatorButton(panel, ID_LOCATOR_ZERORETURN, wxT("RTZ"));
 	m_btnCueMode    = new LocatorButton(panel, ID_LOCATOR_CUEMODE, wxT("CUE"));
 	m_btnStoreMode  = new LocatorButton(panel, ID_LOCATOR_STOREMODE, wxT("STO"));
 	m_btnAutoPunch  = new LocatorButton(panel, ID_LOCATOR_AUTOPUNCH, wxT("Auto\nPunch"));
-	m_btnPunchIn    = new LocatorButton(panel, ID_LOCATOR_PUNCHIN, wxT("Punch\nIn"));
-	m_btnPunchOut   = new LocatorButton(panel, ID_LOCATOR_PUNCHOUT, wxT("Punch\nOut"));
 	m_btnAutoLoop   = new LocatorButton(panel, ID_LOCATOR_AUTOLOOP, wxT("Auto\nLoop"));
-	m_btnMarkIn     = new LocatorButton(panel, ID_LOCATOR_MARKIN, wxT("Mark\nIn"));
-	m_btnMarkOut    = new LocatorButton(panel, ID_LOCATOR_MARKOUT, wxT("Mark\nOut"));
 	m_btnCancel     = new LocatorButton(panel, ID_LOCATOR_CANCELSEARCH, wxT("CAN"));
 
 	wxGridSizer* gs = new wxGridSizer(4, 5, 5, 5);

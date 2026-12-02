@@ -100,6 +100,8 @@ public:
 	LocatorButton(wxPanel* panel, int id, const wxString& label);
 
 	void OnLocatorButtonClicked(wxCommandEvent& event);
+	void OnButtonRightClick(wxMouseEvent& event);
+
 };
 
 class RightContainer : public wxPanel
