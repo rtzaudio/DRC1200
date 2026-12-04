@@ -2596,7 +2596,7 @@ void MainFrame::OnAbout(wxCommandEvent& WXUNUSED(event))
 	strLongVersion = wxT("Version ") + strVersion;
 
 #if defined(__WXMSW__)
-	info.SetIcon(wxIcon("AAAA_DRC1200"));
+	//info.SetIcon(wxIcon("AAAA_DRC1200"));
 #elif defined(__WXMAC__)
 	info.SetIcon(wxIcon("org.flatpak.DRC1200.png"));
 #elif defined(__UNIX__)
