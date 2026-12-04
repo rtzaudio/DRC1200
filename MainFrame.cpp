@@ -236,7 +236,6 @@ MainFrame::MainFrame() :
     config->Read(_("Hostname"), &m_strHostname);
     config->Read(_("PortNum"), &m_nPortNumber);
 
-    //SetIcon(wxICON(DRC1200));
 	CreateMenuBar();
 
 	// Create the main frame panel covering the entire client area
@@ -273,7 +272,9 @@ MainFrame::MainFrame() :
     // Status bar
 	CreateStatusBar(numWidths);
 	SetStatusWidths(numWidths, widths);
-	SetStatusText(wxT("Ready"), 0);
+	SetStatusText(_T("Ready"), 0);
+
+	SetStatusText(_T(""), 3);
 
     // Create and hide/show the child track assign window
     m_trackFrame = new TrackFrame(this);
@@ -612,7 +613,6 @@ void MainFrame::HandleReceiveData(void)
 	//SetStatusText(str, 3);
 }
 
-// =========================================================================
 // Converts 128-bit serial number into human readable format
 
 void MainFrame::GetSerialNumberString(wxString& str, uint8_t* sn)
@@ -624,7 +624,6 @@ void MainFrame::GetSerialNumberString(wxString& str, uint8_t* sn)
 		sn[12], sn[13], sn[14], sn[15]);
 }
 
-// =========================================================================
 // Converts 6-byte MAC address into human readable format
 
 void MainFrame::GetMACString(wxString& str, uint8_t* mac)

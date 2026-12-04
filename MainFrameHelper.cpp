@@ -331,6 +331,7 @@ void MainFrame::UpdateVelocityPanel(void)
 
 void MainFrame::UpdateStatusBar(void)
 {
+    wxString str;
     wxIPV4address addr;
 
     // Display IP address connection state
@@ -338,6 +339,7 @@ void MainFrame::UpdateStatusBar(void)
 	{
         SetStatusText(wxT(""), 1);
         SetStatusText(wxT("(offline)"), 2);
+        SetStatusText(wxT(""), 3);
     }
 	else
 	{
@@ -345,6 +347,9 @@ void MainFrame::UpdateStatusBar(void)
 		m_sockState->GetPeer(addr);
         SetStatusText(addr.Hostname(), 1);
         SetStatusText(m_strHostname, 2);
+
+        str.Printf(_("%d-Track"), (int)wxGetApp().m_trackCount);
+        SetStatusText(str, 3);
     }
 }
 
