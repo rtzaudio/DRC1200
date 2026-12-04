@@ -1,5 +1,5 @@
 /* XPM */
-static char * DRC1200_256_xpm[] = {
+static const char * DRC1200_256_xpm[] = {
 "256 256 16828 3",
 "   	c None",
 ".  	c #747664",
